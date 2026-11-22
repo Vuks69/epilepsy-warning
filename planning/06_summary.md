@@ -45,7 +45,7 @@ code and owns all platform-specific concerns (intents, downloads, moderation act
   `options.py`, `result.py` (schema v2), `cli.py`, typed `errors.py`. The original Discord bot
   and the frame-difference prototype are gone.
 - The default profile is `wcag22`; `iso9241-391`, `itu-r-bt1702`, `ofcom` are partial,
-  `nhk-jba` is rejected, and `custom` is available.
+  `nhk-jba` is not yet fully implemented, and `custom` is available.
 - The Go port is still planned and not started.
 
 ## Known gaps closed in the library

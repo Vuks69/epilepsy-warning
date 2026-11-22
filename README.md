@@ -118,7 +118,7 @@ heuristics for unknown display geometry, not standards thresholds.
 | `iso9241-391` | partial | SDR/HDR luminance model; scene-change classification absent |
 | `itu-r-bt1702` | partial | SDR/HDR model; leading-edge pacing qualification absent |
 | `ofcom` | partial | SDR model; leading-edge pacing qualification absent |
-| `nhk-jba` | not implemented | Rejected rather than silently approximated |
+| `nhk-jba` | not implemented | Not yet fully implemented (area/contrast rates + scene-change rules) |
 | `custom` | custom | Explicit caller-supplied thresholds |
 
 One engine serves every profile. "Partial" means the implemented rate and area rules are

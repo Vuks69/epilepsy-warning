@@ -140,7 +140,7 @@ Covered now:
   with stronger overlap/frame-coverage guards below the base threshold (heuristics, recorded).
 - 65 Hz fast-flash merge (on by default) with a mixed-rate guard.
 - Standards profiles: `wcag22`, `iso9241-391`, `itu-r-bt1702`, `ofcom` (all partial),
-  `nhk-jba` (not implemented/rejected), `custom`.
+  `nhk-jba` (not yet fully implemented), `custom`.
 - Relative-luminance `cd_m2` model for the broadcast profiles (SDR 20 cd/m² change and
   Michelson >= 1/17 HDR branches); display geometry (`DisplayGeometry`) for known screens.
 - GIF decoding with delays, disposal (2/3), loop-repeat for <1 s clips, and a loop-seam frame;

@@ -123,10 +123,21 @@ media cache and stays fast (6 methods, ~3-4 s); the performance guard is synthet
   transfer or declared wide gamut (`--transfer`, `--color-space`, or media metadata), and the
   default sRGB path stays byte-identical. Wide-gamut out-of-sRGB colors clamp toward black; the
   matrices preserve white and neutral luminance.
-- [ ] Color-space metadata detection via ffprobe/ffmpeg; explicit warnings when missing. Color is
-  always assumed sRGB and reported with `color_space_assumed_srgb`.
+- [~] Color-space metadata detection via ffprobe/ffmpeg; explicit warnings when missing. Color is
+  always assumed sRGB and reported with `color_space_assumed_srgb`. **Deferred: requires deeper
+  intervention.** The decoder's reader (`imageio`, `reader.get_meta_data()`) exposes only
+  `fps`/`size`/`duration`/`codec`/`pix_fmt` — never `color_primaries` or `color_trc`, which stay
+  `unknown` even for a properly tagged file. The Phase 4 item's own *"via ffprobe/ffmpeg"* wording
+  is therefore the correct mechanism, but it is blocked: (1) `imageio` does not expose the color
+  fields the detector needs, and (2) in this environment ffmpeg will not write verifiable
+  `color_primaries`/`color_trc` (it rejects `pq`/`hlg`/`srgb`/`bt2020` as `-color_trc`/`-color_primaries`
+  and the `-x264-params` HDR path leaves no `colr`/`ColorElement` box), so there is no reliable
+  encode/ffprobe fixture to drive the read path against. Unblock on one of: (a) read color metadata
+  through ffprobe directly (subprocess) instead of relying on imageio, or (b) switch the decode
+  reader to a codec/container that faithfully carries color tags. Until then color stays
+  sRGB-only with the `color_space_assumed_srgb` assumption and warning.
 - [x] **65 Hz** fast-flash merge and mixed-rate guard
-- [x] ISO/ITU-R/Ofcom profiles; `nhk-jba` (Japan) is registered as not implemented/rejected
+- [x] ISO/ITU-R/Ofcom profiles; `nhk-jba` (Japan) is registered as not fully implemented
 - [ ] Scene-change/inversion classification for broadcast profiles
 - [~] Known display geometry is supported: `DisplayGeometry` maps screen diagonal + viewing
   distance to a 10-degree field; the default remains the 416x416 CSS-px assumption.
