@@ -112,18 +112,20 @@ heuristics for unknown display geometry, not standards thresholds.
 
 ### Standards profiles
 
-| ID | Coverage | Notes |
-| --- | --- | --- |
-| `wcag22` (default) | partial | WCAG 2.2 SC 2.3.1; ISO-harmonized red; 10-degree area rule |
-| `iso9241-391` | partial | SDR/HDR luminance model; scene-change classification absent |
-| `itu-r-bt1702` | partial | SDR/HDR model; leading-edge pacing qualification absent |
-| `ofcom` | partial | SDR model; leading-edge pacing qualification absent |
-| `nhk-jba` | not implemented | Not yet fully implemented (area/contrast rates + scene-change rules) |
-| `custom` | custom | Explicit caller-supplied thresholds |
+| ID | Coverage | Scene-change / inversion classification | Notes |
+| --- | --- | --- | --- |
+| `wcag22` (default) | partial | n/a — WCAG defines no such rule | WCAG 2.2 SC 2.3.1; ISO-harmonized red; 10-degree area rule |
+| `iso9241-391` | partial | not yet implemented | SDR/HDR luminance model |
+| `itu-r-bt1702` | partial | not yet implemented | SDR/HDR model; leading-edge pacing qualification absent |
+| `ofcom` | partial | not yet implemented | SDR model; leading-edge pacing qualification absent |
+| `nhk-jba` | not implemented | not yet fully implemented | Japan's area/contrast rates and scene-change rules |
+| `custom` | custom | caller-defined | Explicit caller-supplied thresholds |
 
 One engine serves every profile. "Partial" means the implemented rate and area rules are
 checked, not that the profile as a whole is certified. `available_profiles()` lists the
-implemented IDs.
+implemented IDs. Scene-change/inversion classification is a **broadcast-profile** feature: it is
+intended for `iso9241-391`, `itu-r-bt1702`, `ofcom`, and `nhk-jba`, and is intentionally *not*
+part of the default `wcag22` profile, which adds no such rule (`custom` defers to the caller).
 
 ## CLI
 

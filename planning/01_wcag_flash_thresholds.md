@@ -162,8 +162,9 @@ values are implementation heuristics, not normative thresholds.
 
 ISO/ITU/Ofcom treat inversions and scene changes as flashes; NHK/JBA applies stricter rules
 (3/s, or 1.5/s for scene changes covering 80-100% of the screen). WCAG 2.3.1 does not add a
-separate scene-change rule. Broadcast profiles must classify these explicitly; the WCAG default
-should document that it does not.
+separate scene-change rule. Broadcast profiles (`iso9241-391`, `itu-r-bt1702`, `ofcom`,
+`nhk-jba`) must classify these explicitly; the WCAG default documents that it does not, and
+`custom` defers to the caller.
 
 ## Related risks not covered by v1
 
