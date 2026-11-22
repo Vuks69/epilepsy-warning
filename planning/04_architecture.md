@@ -36,8 +36,13 @@ public API (Python / Go)
 Python:
 ```python
 from epilepsy_warning import (
-    analyze_file, analyze_bytes, analyze_frames,
-    AnalysisOptions, DisplayGeometry, AnalysisResult, EpilepsyWarningError,
+    analyze_file,
+    analyze_bytes,
+    analyze_frames,
+    AnalysisOptions,
+    DisplayGeometry,
+    AnalysisResult,
+    EpilepsyWarningError,
 )
 
 options = AnalysisOptions(
@@ -220,31 +225,31 @@ Design rules:
 ```python
 AnalysisOptions(
     standard="wcag22",
-    luminance_threshold=0.10,           # relative luminance
-    red_saturation=0.80,                # linear R/(R+G+B)
-    red_color_difference=0.20,          # CIE 1976 UCS distance
-    max_flashes_per_second=3,           # = 6 qualifying transitions
-    max_transition_duration_ms=66,      # paper working value
-    synchronicity_window_ms=20,         # paper working value
-    fast_flash_hz=65,                   # merge <= 15 ms leading edges
-    area_model="wcag_solid_angle",      # or "screen_fraction" for broadcast profiles
+    luminance_threshold=0.10,  # relative luminance
+    red_saturation=0.80,  # linear R/(R+G+B)
+    red_color_difference=0.20,  # CIE 1976 UCS distance
+    max_flashes_per_second=3,  # = 6 qualifying transitions
+    max_transition_duration_ms=66,  # paper working value
+    synchronicity_window_ms=20,  # paper working value
+    fast_flash_hz=65,  # merge <= 15 ms leading edges
+    area_model="wcag_solid_angle",  # or "screen_fraction" for broadcast profiles
     area_subarea_css_px=(416, 416),
-    flash_area_overlap_ratio=0.30,      # implementation heuristic
-    flash_area_union_scale=1.50,        # implementation heuristic
+    flash_area_overlap_ratio=0.30,  # implementation heuristic
+    flash_area_union_scale=1.50,  # implementation heuristic
     flash_area_scaled_overlap_ratio=0.40,  # small sources below the base threshold
-    flash_area_frame_fraction=0.50,     # small sources below the base threshold
-    display=None,                       # DisplayGeometry(...)
+    flash_area_frame_fraction=0.50,  # small sources below the base threshold
+    display=None,  # DisplayGeometry(...)
     reference_luminance_cd_m2=200,
     color_space="auto",
-    motion_compensation=False,          # experimental
-    extended_exposure=False,            # advisory only
+    motion_compensation=False,  # experimental
+    extended_exposure=False,  # advisory only
     max_bytes=25 * 1024 * 1024,
     max_duration_seconds=30,
     max_frames=2000,
     max_pixels=1920 * 1080,
     decode_timeout_seconds=10,
-    sample_fps=None,                    # None = native frame rate
-    quick=False,                        # stop on a confirmed triggering prefix
+    sample_fps=None,  # None = native frame rate
+    quick=False,  # stop on a confirmed triggering prefix
 )
 ```
 

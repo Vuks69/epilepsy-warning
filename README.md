@@ -47,9 +47,9 @@ from epilepsy_warning import AnalysisOptions, analyze_file
 
 result = analyze_file("examples/triggering/30.mp4")
 
-print(result.is_triggering)              # True
-print(result.risk)                       # "triggering" | "none" | "inconclusive"
-print(result.standard.id)                # "wcag22"
+print(result.is_triggering)  # True
+print(result.risk)  # "triggering" | "none" | "inconclusive"
+print(result.standard.id)  # "wcag22"
 print(result.standard.profile_coverage)  # "partial"
 print(result.measurements.max_flashes_per_second)
 print(result.reasons)
@@ -75,8 +75,8 @@ serializes it directly. Results include `measurements`, `assumptions`, `media`, 
 from epilepsy_warning import AnalysisOptions, DisplayGeometry
 
 options = AnalysisOptions(
-    standard="wcag22",                    # default
-    display=DisplayGeometry(              # optional; improves the area estimate
+    standard="wcag22",  # default
+    display=DisplayGeometry(  # optional; improves the area estimate
         screen_diagonal_in=23.0,
         viewing_distance_cm=71.1,
         aspect_ratio=16 / 9,
@@ -87,8 +87,8 @@ options = AnalysisOptions(
     analysis_timeout_seconds=60.0,
     # For non-sRGB media where the source is known, set the transfer and gamut
     # explicitly; both default to "auto" (sRGB/SDR), the byte-identical path.
-    transfer="auto",               # auto | srgb | pq | hlg
-    color_space="auto",            # auto | srgb | bt709 | p3_d65 | bt2020
+    transfer="auto",  # auto | srgb | pq | hlg
+    color_space="auto",  # auto | srgb | bt709 | p3_d65 | bt2020
     # quick=True stops as soon as a triggering prefix is confirmed and returns
     # a partial result marked `quick` (faster; may over-report fast flashes).
     quick=False,
