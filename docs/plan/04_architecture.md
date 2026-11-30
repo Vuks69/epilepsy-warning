@@ -2,7 +2,7 @@
 
 ## Design principles
 
-1. **Library-first**: the public API is the product; the CLI and any bot are thin adapters.
+1. **Library-first**: the public API is the product; the CLI and any example consumer are thin adapters.
 2. **Standards-explicit**: every scan names a standard/profile, version, and display assumptions.
 3. **Content-only**: analysis never opens network connections, writes files, or touches a display.
    Display-induced flicker is out of scope.
@@ -11,12 +11,12 @@
 6. **Transition-based**: a flash is a pair of qualifying opposing transitions, not a frame diff.
 7. **Evidence over verdicts**: return the measurements, working values, and assumptions.
 8. **Fail safely**: malformed, oversized, or unsupported input yields a typed error or an explicit
-   `inconclusive` result, never a silent "safe".
+    `inconclusive` result, never a silent "safe".
 
 ## Layers
 
 ```
-public API (Python / Go)
+public API
   -> options validation + standards profile + display context
   -> input source (path | bytes | frames)
   -> decoder / frame iterator (GIF, video via ffmpeg, caller frames)
@@ -33,7 +33,6 @@ public API (Python / Go)
 
 ## Public API
 
-Python:
 ```python
 from epilepsy_warning import (
     analyze_file,
@@ -57,26 +56,13 @@ confirmed; the result carries `quick: true` and `analysis_early_stopped` and rep
 `analyzed_span_seconds` separately from the (unknown) media `duration_seconds`. `--brief` and
 `--json` are output-only and compose with `--quick`.
 
-Go:
-```go
-import epilepsy "github.com/<owner>/epilepsy-warning"
-
-opts := epilepsy.DefaultOptions()
-opts.Standard = epilepsy.WCAG22
-opts.Display = &epilepsy.DisplayGeometry{ScreenDiagonalIn: 23, ViewingDistanceCM: 71.1}
-
-result, err := epilepsy.AnalyzeFile(ctx, "clip.mp4", opts)
-result, err = epilepsy.AnalyzeBytes(ctx, data, opts)
-result, err = epilepsy.AnalyzeFrames(ctx, frames, opts)
-```
-
 Common rules:
-- Options are immutable/value types with defaults and a `default()`/`DefaultOptions()` constructor.
-- Results are plain data, JSON-serializable, and identical in schema across languages.
+- Options are immutable/value types with defaults and a `default()` constructor.
+- Results are plain data, JSON-serializable, and identical in schema across runs and library versions.
 - Errors are typed: unsupported format, decode failure, input too large, timeout/cancelled,
   invalid options, unsupported standard/profile.
-- Analysis is concurrency-safe; no mutable global state.
-- Go supports `context.Context`; Python supports an optional cancellation token/timeout.
+- Analysis is concurrency-safe; no mutable global state. Python supports an optional cancellation
+  token/timeout.
 
 ## Standards profiles
 
@@ -89,8 +75,8 @@ One engine, profile-driven thresholds and rules:
 - `custom`: explicit thresholds for research/conformance testing.
 
 Profiles must not silently change semantics. Whether a profile is fully implemented is reported
-in the result (e.g. `profile_coverage: "full" | "partial"`). Never claim compliance with multiple
-standards from one default result.
+in the result (e.g. `profile_coverage: "full" | "partial" | "not_implemented"`). Never claim
+compliance with multiple standards from one default result.
 
 ## Input sources
 
@@ -151,7 +137,7 @@ Correctness notes:
 
 ## Result model
 
-Proposed cross-language shape (schema v2):
+Schema v2:
 
 ```json
 {
@@ -159,10 +145,10 @@ Proposed cross-language shape (schema v2):
   "standard": {
     "id": "wcag22",
     "version": "2.2",
-    "profile_coverage": "full"
+    "profile_coverage": "partial"
   },
   "is_triggering": true,
-  "risk": "high",
+  "risk": "triggering",
   "quick": false,
   "reasons": ["transition_rate_exceeded", "large_flashing_area"],
   "measurements": {
@@ -201,7 +187,7 @@ Proposed cross-language shape (schema v2):
   "warnings": ["color_space_assumed_srgb"],
   "analyzer": {
     "name": "epilepsy-warning",
-    "version": "1.0.0",
+    "version": "0.2.0",
     "options_hash": "..."
   }
 }
@@ -209,8 +195,8 @@ Proposed cross-language shape (schema v2):
 
 Design rules:
 - Unknown fields are ignored by consumers; additive changes are minor versions.
-- Reasons are stable enum-like strings, not human sentences.
-- Human-readable messages are derived by the consumer.
+- Reasons are stable enum-like strings, not human sentences. Human-readable messages are derived
+  by the consumer.
 - Working values (66 ms, 20 ms, 65 Hz) are reported in `assumptions` with their provenance.
 - Timings/measurements include units in the field name.
 - `duration_seconds` is the media's own duration; `analyzed_span_seconds` is how much was actually
@@ -269,9 +255,10 @@ reflected in `warnings`/`inconclusive`.
 
 - **CLI** (`epilepsy-scan`): parses arguments, calls the library, prints human-readable output,
   exits non-zero on triggering content. Add `--standard`, `--screen`, `--viewing-distance`.
-- **Discord bot**: separate example/project. It handles intents, attachments, URL fetching, size
-  checks, actions, and cleanup; it calls the library only after it has bytes on disk. It should
-  pass its best display assumptions (desktop/mobile) rather than relying on defaults silently.
+- **Example consumer**: a moderation bot is optional example code that owns platform-specific
+  concerns (intents, attachments, URL fetching, size checks, actions, cleanup); it calls the
+  library only after it has bytes on disk. It should pass its best display assumptions
+  (desktop/mobile) rather than relying on defaults silently.
 - **HTTP service**: out of scope, but the stateless API makes one easy to wrap.
 
 ## Testing strategy
@@ -291,7 +278,6 @@ reflected in `warnings`/`inconclusive`.
 - Negative fixtures under `examples/not-triggering/`: static images, slow fades, small localized
   flashes, pans/running feet, scene cuts, benign animation, and GIF transparency/disposal.
 - Property tests: deterministic output, monotonic thresholds, frame-rate invariance.
-- Cross-language conformance: same fixtures and schema, with numeric tolerances.
 - Performance budget tests at 24/30/60/120 fps with a bounded tile grid.
 
 Current coverage: `tests/` (stdlib `unittest`-style, 83 test methods) has color, area, engine,

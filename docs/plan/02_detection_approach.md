@@ -1,7 +1,7 @@
 # Analysis Approaches for Detecting Photosensitive Triggers
 
-The detector must be fast, deterministic, offline, and implementable in both Python and Go.
-The approach must also be precise enough to defend a moderation/safety decision.
+The detector must be fast, deterministic, offline, and implementable in Python. The approach must
+also be precise enough to defend a moderation/safety decision.
 
 ## 1) Timed-transition analysis (recommended)
 
@@ -54,7 +54,7 @@ Use only as a coarse pre-filter, never as the classifier.
 ## 3) ML/classification
 
 Rejected for v1. Labeled data is limited, decisions are opaque for a safety feature, inference is
-slower and harder to ship in two languages, and the thresholds are already specified by standards.
+slower and harder to ship, and the thresholds are already specified by standards.
 Revisit only as an optional supplementary signal with a proper evaluation set.
 
 ## Standards strategy
@@ -149,7 +149,7 @@ Covered now:
   `analysis_timeout_seconds`, and explicit `inconclusive`/truncation.
 - Structured result schema v2 with profile, working values, assumptions, warnings, measurements.
 
-Still open (tracked in `05_implementation_plan.md`):
+Still open (tracked in `06_implementation_plan.md`):
 - Scene-change/inversion classification for broadcast profiles (not implemented; WCAG default
   documents that it does not classify these).
 - Motion compensation (experimental pre-filter, opt-in, no public thresholds).
@@ -159,7 +159,6 @@ Still open (tracked in `05_implementation_plan.md`):
 - Static bold-pattern analysis (separate detector, later).
 - Automated golden-media and property tests are done (`tests/test_golden_media.py`,
   `tests/test_property.py`); benchmarks and CI are still open.
-- The native Go port.
 
-These are tracked in `05_implementation_plan.md`; the source rationale is in
-`07_source_review.md`.
+These are tracked in `06_implementation_plan.md`; the source rationale is in
+`03_source_review.md`.

@@ -1,7 +1,7 @@
 # Implementation Plan
 
-Goal: ship a reusable, standards-explicit library (Python first, Go second) that classifies GIFs
-and short videos for photosensitive epilepsy triggers. The Discord bot is not a deliverable.
+Goal: ship a reusable, standards-explicit Python library that classifies GIFs and short videos
+for photosensitive epilepsy triggers. The Discord bot is not a deliverable.
 
 Checkbox legend: `[x]` done, `[ ]` not started, `[~]` partially implemented (some pieces done,
 noted in-line).
@@ -10,7 +10,7 @@ noted in-line).
 - [x] Rewrite planning docs around a library, not a bot
 - [x] Move Discord concerns out of scope
 - [x] Confirm the rule-based approach
-- [x] Add the international-guidelines gap analysis (`07_source_review.md`)
+- [x] Add the international-guidelines gap analysis (`03_source_review.md`)
 
 ## Phase 1: Lock the contract
 - [x] Choose the default standard profile: **WCAG 2.2 SC 2.3.1** (ISO-harmonized red)
@@ -18,7 +18,7 @@ noted in-line).
 - [x] Finalize `AnalysisOptions`: thresholds, working values, display geometry, limits
 - [x] Finalize result schema v2: transitions, assumptions, profile, warnings
 - [x] Define typed errors, `inconclusive`, and truncated-scan behavior
-- [x] Define API surface for Python and Go
+- [x] Define API surface
 - [x] Define synthetic conformance fixture format (frames + exact timestamps)
 - [x] Document supported formats, color spaces, and decoder requirements
 
@@ -85,8 +85,8 @@ noted in-line).
     samples bracket it).
 - [x] Add benchmarks at 24/30/60/120 fps and a performance budget
    - covered by `tests/test_performance.py`: a relative (regression) guard, not an absolute wall.
-     Per-frame `analyze_frames` cost over a deterministic two-tone 2 s clip is measured (`min` over
-     7 repeats) at each rate and asserted that the busiest rate stays within
+     Per-frame `analyze_frames` cost over a deterministic two-tone 2 s clip is measured (`min`
+     over 7 repeats) at each rate and asserted that the busiest rate stays within
      `PER_FRAME_COST_GUARD_FACTOR` (3.0×) of the cheapest. This is machine-independent: machine
      speed cancels in a ratio of two same-machine timings, and the 3.0× band leaves ~60% of
      headroom above the observed worst-case ~1.85× (120 fps vs 24 fps per-frame), which is the
@@ -99,60 +99,49 @@ noted in-line).
 Current test posture: stdlib `unittest`, 83 test methods in `tests/` (color, area, engine, media,
 cli, golden-media, property, performance); `pytest` runs the suite and `pytest-cov` reports
 coverage as a guard (no hard CI threshold, since CI only exercises synthetic paths). No benchmarks.
-CI runs on push
-to `main` and PRs to `main` (see CI note): the synthetic suite (run via `pytest`, excluding the
-network-backed golden-media module) + `pytest-cov` coverage guard + `ruff check`/`format` +
+CI runs on push to `main` and PRs to `main` (see CI note): the synthetic suite (run via `pytest`,
+excluding the network-backed golden-media module) + `pytest-cov` coverage guard + `ruff check`/`format` +
 `mypy src/epilepsy_warning`, network-free across a Python 3.9/3.12/3.14 matrix. `ruff`, `mypy`,
 `pytest`, and `pytest-cov` are dev dependencies; `ruff`/`mypy`/`coverage`/`pytest` are configured in
-`[tool.*]`. The package is
-editable-installed in `.venv`. `hypothesis>=6.0` is a dev dependency driving the
-property module. The golden-media module (3 methods) is network-backed: it runs from the cached
-`examples/triggering/*` / `examples/not-triggering/*` media and skips the short-circuit equivalence
-check unless `EPILEPSY_GOLDEN_EQUIP=1`. The property module is fully synthetic, so it needs no
-media cache and stays fast (6 methods, ~3-4 s); the performance guard is synthetic too and adds
-~1.6 s.
+`[tool.*]`. The package is editable-installed in `.venv`. `hypothesis>=6.0` is a dev dependency
+driving the property module. The golden-media module (3 methods) is network-backed: it runs from
+the cached `examples/triggering/*` / `examples/not-triggering/*` media and skips the
+short-circuit equivalence check unless `EPILEPSY_GOLDEN_EQUIP=1`. The property module is fully
+synthetic, so it needs no media cache and stays fast (6 methods, ~3-4 s); the performance guard is
+synthetic too and adds ~1.6 s.
 
 ## Phase 4: Modern-content features (P1)
 - [x] Relative-luminance `cd_m2` mode is implemented for the broadcast profiles (SDR: >=20 cd/m²
-  change when darker state <160 cd/m²; HDR: Michelson contrast >= 1/17 when darker state
-  >=160 cd/m²), with a configurable `reference_luminance_cd_m2` (default 200). The decoded value
-  is *relative luminance* where 1.0 == the reference ceiling, so the engine multiplies by
-  `reference` to get cd/m². PQ (ST 2084, `eotf(0.508) ~ 100 cd/m²`, peak code == reference) and
-  HLG (ARIB STD-B67, code 0.5 == reference white, code 1.0 ~ 12x reference) transfer functions
-  and P3-D65 / BT.2020 wide-gamut matrices are implemented; they activate only for a non-sRGB
-  transfer or declared wide gamut (`--transfer`, `--color-space`, or media metadata), and the
-  default sRGB path stays byte-identical. Wide-gamut out-of-sRGB colors clamp toward black; the
-  matrices preserve white and neutral luminance.
+   change when darker state <160 cd/m²; HDR: Michelson contrast >= 1/17 when darker state
+   >=160 cd/m²), with a configurable `reference_luminance_cd_m2` (default 200). The decoded value
+   is *relative luminance* where 1.0 == the reference ceiling, so the engine multiplies by
+   `reference` to get cd/m². PQ (ST 2084, `eotf(0.508) ~ 100 cd/m²`, peak code == reference) and
+   HLG (ARIB STD-B67, code 0.5 == reference white, code 1.0 ~ 12x reference) transfer functions
+   and P3-D65 / BT.2020 wide-gamut matrices are implemented; they activate only for a non-sRGB
+   transfer or declared wide gamut (`--transfer`, `--color-space`, or media metadata), and the
+   default sRGB path stays byte-identical. Wide-gamut out-of-sRGB colors clamp toward black; the
+   matrices preserve white and neutral luminance.
 - [~] Color-space metadata detection via ffprobe/ffmpeg; explicit warnings when missing. Color is
-  always assumed sRGB and reported with `color_space_assumed_srgb`. **Deferred: requires deeper
-  intervention.** The decoder's reader (`imageio`, `reader.get_meta_data()`) exposes only
-  `fps`/`size`/`duration`/`codec`/`pix_fmt` — never `color_primaries` or `color_trc`, which stay
-  `unknown` even for a properly tagged file. The Phase 4 item's own *"via ffprobe/ffmpeg"* wording
-  is therefore the correct mechanism, but it is blocked: (1) `imageio` does not expose the color
-  fields the detector needs, and (2) in this environment ffmpeg will not write verifiable
-  `color_primaries`/`color_trc` (it rejects `pq`/`hlg`/`srgb`/`bt2020` as `-color_trc`/`-color_primaries`
-  and the `-x264-params` HDR path leaves no `colr`/`ColorElement` box), so there is no reliable
-  encode/ffprobe fixture to drive the read path against. Unblock on one of: (a) read color metadata
-  through ffprobe directly (subprocess) instead of relying on imageio, or (b) switch the decode
-  reader to a codec/container that faithfully carries color tags. Until then color stays
-  sRGB-only with the `color_space_assumed_srgb` assumption and warning.
+   always assumed sRGB and reported with `color_space_assumed_srgb`. **Deferred: requires deeper
+   intervention.** The decoder's reader (`imageio`, `reader.get_meta_data()`) exposes only
+   `fps`/`size`/`duration`/`codec`/`pix_fmt` — never `color_primaries` or `color_trc`, which stay
+   `unknown` even for a properly tagged file. The Phase 4 item's own *"via ffprobe/ffmpeg"* wording
+   is therefore the correct mechanism, but it is blocked: (1) `imageio` does not expose the color
+   fields the detector needs, and (2) in this environment ffmpeg will not write verifiable
+   `color_primaries`/`color_trc` (it rejects `pq`/`hlg`/`srgb`/`bt2020` as `-color_trc`/`-color_primaries`
+   and the `-x264-params` HDR path leaves no `colr`/`ColorElement` box), so there is no reliable
+   encode/ffprobe fixture to drive the read path against. Unblock on one of: (a) read color
+   metadata through ffprobe directly (subprocess) instead of relying on imageio, or (b) switch the
+   decode reader to a codec/container that faithfully carries color tags. Until then color stays
+   sRGB-only with the `color_space_assumed_srgb` assumption and warning.
 - [x] **65 Hz** fast-flash merge and mixed-rate guard
 - [x] ISO/ITU-R/Ofcom profiles; `nhk-jba` (Japan) is registered as not fully implemented
 - [ ] Scene-change/inversion classification for broadcast profiles
 - [~] Known display geometry is supported: `DisplayGeometry` maps screen diagonal + viewing
-  distance to a 10-degree field; the default remains the 416x416 CSS-px assumption.
+   distance to a 10-degree field; the default remains the 416x416 CSS-px assumption.
 - [x] Optional advisory `extended_exposure` (5+ s near-limit, no normative threshold)
 
-## Phase 5: Go port
-- [ ] Create the Go module with the same public API shape and schema v2
-- [ ] Port color math, transition state machine, pairing, synchronization, area model
-- [ ] Use stdlib GIF decoding; stream video frames from ffmpeg via `os/exec`
-- [ ] Support caller-supplied frames (`AnalyzeFrames`) and context cancellation
-- [ ] Run the same synthetic and media conformance fixtures
-- [ ] Add benchmarks and a usage example (`examples/`)
-- [ ] Publish a tagged module version
-
-## Phase 6: Research and release hardening (P2)
+## Phase 5: Research and release hardening (P2)
 - [ ] Fuzz decoders and API inputs
 - [ ] Verify malformed, truncated, oversized, and high-resolution media
 - [ ] Prototype motion compensation (deferred; not a v1 blocker)
@@ -174,8 +163,8 @@ media cache and stays fast (6 methods, ~3-4 s); the performance guard is synthet
 - [ ] Investigate static pattern analysis as a separate detector
 - [ ] Evaluate real-time/generated-content support
 - [ ] Document approximation limits and medical/safety disclaimers
-- [ ] Tag `v1.0.0` for Python and Go once results agree on the corpus
-- [ ] Add an optional sample consumer (Discord/Matrix) in `examples/`
+- [ ] Tag `v1.0.0` for the library once results agree on the corpus
+- [ ] Add an optional example consumer (bot) in `examples/`
 
 ## Immediate next steps
 1. ~~Configure a CI workflow (unit tests + golden-media + property tests)~~ (done; synthetic suite + ruff. Golden media deferred out of CI — see CI note.)
@@ -183,7 +172,6 @@ media cache and stays fast (6 methods, ~3-4 s); the performance guard is synthet
 3. ~~Add benchmarks at 24/30/60/120 fps and a performance budget~~ (done; `tests/test_performance.py`,
    relative per-frame-cost guard, see Phase 3).
 4. Validate the area/grid approximation against larger synthetic fixtures and pans/cuts.
-5. Port the engine to Go once the Python schema and fixtures are stable.
 
 CI note (`.github/workflows/ci.yml`): runs the synthetic suite — unit tests, the Phase-3
 short-circuit equivalence test, the property tests, and the per-frame-cost guard — across a Python

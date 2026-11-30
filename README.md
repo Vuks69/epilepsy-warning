@@ -8,9 +8,9 @@ The library is intended for upload pipelines, chat/moderation tools, CMS/forum s
 checks, and anything else that displays user-supplied media. It is not a medical device and
 does not certify compliance.
 
-> Status: the Python library and CLI are implemented (`0.2.0`). The native Go port is still
-> planned. Performance phases 1-2 are complete and phase 3 is not started; see
-> `planning/08_optimization_plan.md`. `planning/` also holds the standards contract and
+> Status: the Python library and CLI are implemented (`0.2.0`). Phases 1-2 are complete and
+> phase 3 is not started; see
+> `docs/plan/07_optimization_plan.md`. `docs/plan/` also holds the standards contract and
 > architecture notes.
 
 ## Features
@@ -274,10 +274,10 @@ Recreate the GIF fixtures with `cd examples && ../util/download_gifs.sh triggeri
 (known triggering) and `../util/download_gifs.sh not-triggering.lst` (benign controls). The
 download script names the output directory after the list file.
 
-Planning and standards notes live in `planning/`; `planning/01_wcag_flash_thresholds.md` is the
-threshold contract and `planning/07_source_review.md` records the paper gaps.
+Planning and standards notes live in `docs/plan/`; `docs/plan/01_standards.md` is the
+threshold contract and `docs/plan/03_source_review.md` records the paper gaps.
 
-Performance work is tracked in `planning/08_optimization_plan.md`. Phases 1-2 are implemented:
+Performance work is tracked in `docs/plan/07_optimization_plan.md`. Phases 1-2 are implemented:
 the sRGB-to-linear LUT, fused per-tile color features (`linear_rgb_features`), numpy GIF
 compositing, the uint8 tiling path (`tile_frame_uint8`), and a bit-exact numpy BOX downsample
 used as a fallback. Pillow remains the normal resize path because its C implementation is

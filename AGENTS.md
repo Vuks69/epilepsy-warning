@@ -2,10 +2,10 @@
 
 ## Project state
 
-- Target scope is a reusable Python/Go media-analysis library, documented in `README.md` and `planning/`. The Python library (`0.2.0`) and CLI are implemented; the Discord bot and prototype analyzer have been removed. The Go port is still planned.
-- `planning/01_wcag_flash_thresholds.md` is the standards contract: WCAG 2.2 default, profiles, thresholds, and working values. `planning/04_architecture.md` defines the intended API and schema v2; `planning/05_implementation_plan.md` tracks the refactor.
-- `planning/07_source_review.md` is the gap analysis from the scientific paper in `planning/guidelines_photo_epilepsy.txt`; read it before changing detector semantics.
-- `planning/08_optimization_plan.md` tracks performance work. Phases 1-2 are implemented (sRGB LUT, `tile_frame_uint8`, numpy GIF compositing, exact numpy BOX fallback, fused `linear_rgb_features`). Phase 3 (incremental suffix state, engine short-circuiting) is documented but not started. A separate opt-in `--quick` early-verdict mode was added per request; it stops on a triggering prefix and marks the result `quick` — intentionally distinct from Phase 3, which skips irrelevant work but never stops early.
+- Target scope is a reusable Python media-analysis library, documented in `README.md` and `docs/plan/`. The Python library (`0.2.0`) and CLI are implemented; the Discord bot and prototype analyzer have been removed. The Go port has been dropped.
+- `docs/plan/01_standards.md` is the standards contract: WCAG 2.2 default, profiles, thresholds, and working values. `docs/plan/04_architecture.md` defines the intended API and schema v2; `docs/plan/06_implementation_plan.md` tracks the refactor.
+- `docs/plan/03_source_review.md` is the gap analysis from the scientific paper in `docs/plan/guidelines_photo_epilepsy.txt`; read it before changing detector semantics.
+- `docs/plan/07_optimization_plan.md` tracks performance work. Phases 1-2 are implemented (sRGB LUT, `tile_frame_uint8`, numpy GIF compositing, exact numpy BOX fallback, fused `linear_rgb_features`). Phase 3 (incremental suffix state, engine short-circuiting) is documented but not started. A separate opt-in `--quick` early-verdict mode was added per request; it stops on a triggering prefix and marks the result `quick` — intentionally distinct from Phase 3, which skips irrelevant work but never stops early.
 - `pyproject.toml` describes the library, not the legacy bot. Core dependencies are `numpy`, `Pillow`, `imageio`, and `imageio-ffmpeg`.
 - There is a GitHub Actions CI (`.github/workflows/ci.yml`) that gates pushes and PRs to `main`: the synthetic suite plus `ruff check`/`format` and `mypy`, across a Python 3.9/3.12/3.14 matrix. `tests/` contains stdlib `unittest` tests run via `pytest` (see `[tool.pytest.ini_options]`); run them locally before claiming a change works. `pytest-cov` reports library coverage as a guard (see `[tool.coverage]`). `hypothesis` is a dev dependency (see `pyproject.toml`) driving `tests/test_property.py`, which covers determinism, directed monotonicity, and frame-rate invariance. The hosted-fixture regression (`tests/test_golden_media.py`) is network-backed and runs locally, not in CI.
 
@@ -55,7 +55,7 @@
 
 ## Conventions
 
-- Before changing detector thresholds or counting, read `planning/01_wcag_flash_thresholds.md` and `planning/07_source_review.md`. Default to WCAG 2.2; make profiles, display assumptions, and result schema explicit.
+- Before changing detector thresholds or counting, read `docs/plan/01_standards.md` and `docs/plan/03_source_review.md`. Default to WCAG 2.2; make profiles, display assumptions, and result schema explicit.
 - Keep normative thresholds separate from the paper's working values (66 ms transition, 20 ms synchronization, 65 Hz fast-flash). Record which assumptions a result used.
 - Stick to rule-based flash detection; LLM/ML and static-pattern analysis are explicitly out of scope for v1.
 - Use the src layout (`src/epilepsy_warning`) and the `epilepsy-warning` / `epilepsy_warning` naming when adding packages or modules.

@@ -2,7 +2,7 @@
 
 Source: Gregg C. Vanderheiden et al., *International Guidelines for Photosensitive Epilepsy:
 Gap Analysis and Recommendations*, ACM, DOI `10.1145/3694790`
-(local copy: `planning/guidelines_photo_epilepsy.txt`).
+(local copy: `guidelines_photo_epilepsy.txt`).
 
 This is a comparison of the five major PSE standards (WCAG, ISO 9241-391, ITU-R BT.1702,
 Ofcom, and NHK/JBA Japan) plus proposed updates. It is **not itself a standard**. Normative
@@ -183,7 +183,7 @@ configurable working values with their provenance recorded.
 ## Implementation status (Python `0.2.0`)
 
 Most P0/P1 corrections from the review are implemented in `src/epilepsy_warning/`; the mapping is
-tracked in `05_implementation_plan.md`. Summary:
+tracked in `06_implementation_plan.md`. Summary:
 
 | Paper correction | Status |
 |---|---|
@@ -199,5 +199,5 @@ tracked in `05_implementation_plan.md`. Summary:
 | Typed errors, limits, schema v2 | Done |
 
 Open (P2): PQ/HLG + wide-gamut *color metadata* (auto-detection from file), scene-change
-classification, motion compensation, static-pattern analysis, benchmarks + CI, and the Go port
-(golden-media and property tests are done).
+classification, motion compensation, static-pattern analysis, and benchmarks + CI (golden-media
+and property tests are done).

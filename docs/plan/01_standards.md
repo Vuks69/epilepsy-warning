@@ -2,7 +2,7 @@
 
 The library's defaults target **WCAG 2.2 Success Criterion 2.3.1** (the 2023 update to WCAG 2.1
 uses the same red-flash semantics). ISO 9241-391, ITU-R BT.1702, Ofcom, and NHK/JBA Japan are
-similar but not interchangeable; see `07_source_review.md`.
+similar but not interchangeable; see `03_source_review.md`.
 
 Do not describe a result as compliant with "the PSE guidelines" in general. Every result must
 name the standard/profile, version, and assumptions used.
@@ -211,4 +211,4 @@ separate scene-change rule. Broadcast profiles (`iso9241-391`, `itu-r-bt1702`, `
 - ITU-R BT.1702 (2023)
 - Ofcom PSE guidance (2017)
 - NHK/JBA joint guidance (2020)
-- `planning/guidelines_photo_epilepsy.txt` (gap analysis and proposed working values)
+- `guidelines_photo_epilepsy.txt` (gap analysis and proposed working values)
