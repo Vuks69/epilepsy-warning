@@ -40,6 +40,18 @@ _LOCAL_EXTREMUM_TOLERANCE = 0.002
 # tripping; dense-but-safe content then falls through to one normal finish.
 _QUICK_MAX_CONFIRMATIONS = 16
 
+# Multiple of the nominal reference area above which a pair is a genuine whole
+# field flash (see ``TransitionEngine._qualify_by_flash_area``).  A real flash
+# brightens and darkens the same broad region, so its pair union clears about
+# this multiple of the nominal field area; texture and shimmer reach only the
+# ``flash_area_union_scale`` carve-out band and stay fragmented, so they never
+# cross it.  When a clip never produces such a strong pair, its fragmented
+# (low-overlap) large-area transitions are texture rather than flashing and are
+# not counted as flashes.  Non-normative heuristic (recorded with results),
+# never makes safe content look unsafe.  Kept as a constant, not a per-analysis
+# option: it is a clip-level model invariant, not a calibrated working value.
+_FLASH_AREA_STRONG_SCALE = 2.0
+
 
 @dataclass(frozen=True)
 class _HistoryRecord:
@@ -750,12 +762,41 @@ class TransitionEngine:
         moving patterns from counting as flashes just because the source is
         small.  These tolerances are implementation choices, not normative
         thresholds, and are recorded with the result.
+
+        A pair that never clears ``_FLASH_AREA_STRONG_SCALE`` of the nominal
+        reference is texture unless the clip also produces at least one genuine
+        whole-field flash.  A shimmering texture fragments its large-area
+        transitions, so every one of its pairs stays low-overlap and below the
+        strong-far band, whereas a real flash reaches the strong band (and may
+        still be fragmented elsewhere on the screen).  So when the clip has no
+        strong pair, its fragmented large-area transitions are dropped; a clip
+        that does reach the strong band keeps counting every transition, and a
+        clip whose transitions are all high-overlap (coherent) is unaffected.
+        This is a clip-level invariant, so it is detected with a single extra
+        pass over the same pairs and never makes safe content look unsafe.
         """
         if not events:
             return []
 
         base_threshold = self.area.base_threshold_px2
         scaled_regime = self.area.source_scaled
+        reference_threshold = base_threshold if scaled_regime else self.area.threshold_px2
+
+        # Clip-level coherence gate: note whether the clip ever produces a
+        # genuine whole-field flash (a pair clearing _FLASH_AREA_STRONG_SCALE).
+        clip_has_strong = False
+        for index in range(1, len(events)):
+            previous = events[index - 1]
+            current = events[index]
+            if current.start_time - previous.start_time > 1.0:
+                continue
+            changed = self.area.evaluate(previous.mask | current.mask)
+            if changed.qualifies and (
+                changed.area_px2 >= _FLASH_AREA_STRONG_SCALE * self.area.threshold_px2
+            ):
+                clip_has_strong = True
+                break
+
         flash_area: List[Optional[AreaEvaluation]] = [None] * len(events)
         for index in range(1, len(events)):
             previous = events[index - 1]
@@ -778,11 +819,12 @@ class TransitionEngine:
                 if small_area:
                     continue
             else:
-                reference_threshold = base_threshold if scaled_regime else self.area.threshold_px2
                 large = changed.area_px2 >= (
                     self.options.flash_area_union_scale * reference_threshold
                 )
-                if overlap_ratio < self.options.flash_area_overlap_ratio and not large:
+                if overlap_ratio < self.options.flash_area_overlap_ratio and not (
+                    large and clip_has_strong
+                ):
                     continue
 
             for position in (index - 1, index):

@@ -85,6 +85,7 @@ class Assumptions:
     fast_flash_merge_enabled: bool
     flash_area_overlap_ratio: float
     flash_area_union_scale: float
+    flash_area_strong_scale: float
     flash_area_scaled_overlap_ratio: float
     flash_area_frame_fraction: float
     max_flashes_per_second: float
@@ -110,6 +111,7 @@ class Assumptions:
             "fast_flash_merge_enabled": self.fast_flash_merge_enabled,
             "flash_area_overlap_ratio": self.flash_area_overlap_ratio,
             "flash_area_union_scale": self.flash_area_union_scale,
+            "flash_area_strong_scale": self.flash_area_strong_scale,
             "flash_area_scaled_overlap_ratio": self.flash_area_scaled_overlap_ratio,
             "flash_area_frame_fraction": self.flash_area_frame_fraction,
             "max_flashes_per_second": self.max_flashes_per_second,

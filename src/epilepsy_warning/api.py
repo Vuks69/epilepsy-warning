@@ -23,7 +23,7 @@ from .decode import (
     decode_caller_frames,
     decode_file,
 )
-from .engine import EngineResult, TransitionEngine
+from .engine import _FLASH_AREA_STRONG_SCALE, EngineResult, TransitionEngine
 from .errors import (
     AnalysisTimeoutError,
     DecodeError,
@@ -353,6 +353,7 @@ def _build_result(
         fast_flash_merge_enabled=options.enable_fast_flash_merge,
         flash_area_overlap_ratio=options.flash_area_overlap_ratio,
         flash_area_union_scale=options.flash_area_union_scale,
+        flash_area_strong_scale=_FLASH_AREA_STRONG_SCALE,
         flash_area_scaled_overlap_ratio=options.flash_area_scaled_overlap_ratio,
         flash_area_frame_fraction=options.flash_area_frame_fraction,
         max_flashes_per_second=options.max_flashes_per_second,
