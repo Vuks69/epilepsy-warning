@@ -59,3 +59,4 @@
 - Keep normative thresholds separate from the paper's working values (66 ms transition, 20 ms synchronization, 65 Hz fast-flash). Record which assumptions a result used.
 - Stick to rule-based flash detection; LLM/ML and static-pattern analysis are explicitly out of scope for v1.
 - Use the src layout (`src/epilepsy_warning`) and the `epilepsy-warning` / `epilepsy_warning` naming when adding packages or modules.
+- Commit messages are a single line with no body and no trailers: the subject is the whole message. Make it imperative, lowercase (except names and acronyms), with no trailing period.
