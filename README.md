@@ -8,7 +8,7 @@ The library is intended for upload pipelines, chat/moderation tools, CMS/forum s
 checks, and anything else that displays user-supplied media. It is not a medical device and
 does not certify compliance.
 
-> Status: the Python library and CLI are implemented (`0.2.0`). Phases 1-2 are complete and
+> Status: the Python library and CLI are implemented. Phases 1-2 are complete and
 > phase 3 is not started; see
 > `docs/plan/07_optimization_plan.md`. `docs/plan/` also holds the standards contract and
 > architecture notes.

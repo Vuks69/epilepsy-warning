@@ -180,7 +180,7 @@ to "timed transitions -> synchronized areas -> standards profile". Default to WC
 semantics, make display assumptions explicit, and treat the paper's 66 ms/20 ms/65 Hz values as
 configurable working values with their provenance recorded.
 
-## Implementation status (Python `0.2.0`)
+## Implementation status (Python)
 
 Most P0/P1 corrections from the review are implemented in `src/epilepsy_warning/`; the mapping is
 tracked in `06_implementation_plan.md`. Summary:

@@ -10,7 +10,7 @@ resolution-markers = [
 
 [[package]]
 name = "epilepsy-warning"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "imageio", version = "2.37.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },

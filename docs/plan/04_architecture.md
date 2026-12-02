@@ -187,7 +187,7 @@ Schema v2:
   "warnings": ["color_space_assumed_srgb"],
   "analyzer": {
     "name": "epilepsy-warning",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "options_hash": "..."
   }
 }

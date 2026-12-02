@@ -2,7 +2,7 @@
 
 ## Project state
 
-- Target scope is a reusable Python media-analysis library, documented in `README.md` and `docs/plan/`. The Python library (`0.2.0`) and CLI are implemented; the Discord bot and prototype analyzer have been removed. The Go port has been dropped.
+- Target scope is a reusable Python media-analysis library, documented in `README.md` and `docs/plan/`. The Python library and CLI are implemented; the Discord bot and prototype analyzer have been removed. The Go port has been dropped.
 - `docs/plan/01_standards.md` is the standards contract: WCAG 2.2 default, profiles, thresholds, and working values. `docs/plan/04_architecture.md` defines the intended API and schema v2; `docs/plan/06_implementation_plan.md` tracks the refactor.
 - `docs/plan/03_source_review.md` is the gap analysis from the scientific paper in `docs/plan/guidelines_photo_epilepsy.txt`; read it before changing detector semantics.
 - `docs/plan/07_optimization_plan.md` tracks performance work. Phases 1-2 are implemented (sRGB LUT, `tile_frame_uint8`, numpy GIF compositing, exact numpy BOX fallback, fused `linear_rgb_features`). Phase 3 (incremental suffix state, engine short-circuiting) is documented but not started. A separate opt-in `--quick` early-verdict mode was added per request; it stops on a triggering prefix and marks the result `quick` — intentionally distinct from Phase 3, which skips irrelevant work but never stops early.

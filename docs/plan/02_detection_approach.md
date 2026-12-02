@@ -123,7 +123,7 @@ cross-standard compliance.
 - Real-time stream analysis and frame modification/filtering
 - Medical diagnosis or individualized risk prediction
 
-## Implementation status (Python `0.2.0`)
+## Implementation status (Python)
 
 The required v1 approach is implemented in the `epilepsy_warning` package:
 timed transitions -> opposing pairs -> 20 ms area synchronization -> sliding 1 s window ->

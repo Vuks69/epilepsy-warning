@@ -73,7 +73,7 @@ if result.is_triggering:
 
 ## Current status
 
-The Python library and CLI are implemented (`epilepsy_warning` `0.2.0`, result schema v2). The
+The Python library and CLI are implemented (`epilepsy_warning`, result schema v2). The
 original Discord bot and the frame-difference prototype are gone. The original scope was planned
 as a Discord bot; the reusable value is the detection engine, so the project is now a code
 library that other Python projects embed.
